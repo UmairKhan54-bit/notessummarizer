@@ -1,47 +1,54 @@
 # NoteWise — AI Notes Summarizer
 
-A browser-based notes summarizer built for the PFAI final-term project. Upload PDF, DOCX or TXT documents, paste text, preview extracted content, generate structured study notes, extract key terms and points, save notes, and export to TXT/PDF/DOCX.
-
-## GitHub Pages
-After enabling Pages, the site URL is https://umairkhan54-bit.github.io/notessummarizer/
+A Streamlit academic project that turns long study documents into structured study notes.
 
 ## Features
-- PDF, DOCX and TXT extraction (PDF.js and Mammoth.js).
-- Pasted text, source preview, title, summary length and style controls.
-- Transparent extractive baseline: sentence ranking using term frequency and sentence position, preserving original order.
-- Structured summary, key points and key terms.
-- Long-input sentence ranking.
-- Save/load history in browser local storage.
-- Optional Supabase authentication and per-user cloud storage.
-- TXT, PDF and DOCX export.
-- Responsive UI and validation/error states.
+- Account registration, login and logout
+- Per-account saved summary library
+- PDF, DOCX and TXT upload, plus pasted text
+- Extracted-source preview and whitespace cleanup
+- Short, medium and long summaries
+- Structured notes, bullet points and paragraph formats
+- Key sentence and keyword extraction
+- PDF, DOCX and TXT exports
+- Methodology, dataset guidance, evaluation checklist and limitations
 
 ## Run locally
-Serve this folder with any static server, e.g. `python -m http.server 8000`, then open http://localhost:8000.
+Python 3.10–3.12 is recommended.
 
-## GitHub Pages setup
-Go to **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/(root)`, then Save. The included Actions workflow can also publish the root directory.
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
 
-## Optional private accounts
-GitHub Pages is static hosting and cannot host a private Python backend or protect secrets embedded in frontend code. To enable cloud accounts:
-1. Create a Supabase project.
-2. Run `supabase/schema.sql` in its SQL Editor.
-3. Copy `supabase-config.example.js` to `supabase-config.js`, add project URL and anon/public key.
-4. Enable email/password authentication.
-5. Keep Row Level Security enabled. Never expose a service-role key in browser code.
+## Deploy on Streamlit Community Cloud
+1. Sign in at https://share.streamlit.io/ with GitHub.
+2. Authorize Community Cloud to access this repository. This repository is private; grant access under Settings → Linked accounts → Source control.
+3. Create an app using repository `UmairKhan54-bit/notessummarizer`, branch `main`, and entrypoint `app.py`.
+4. Deploy.
 
-Without Supabase configuration, local mode saves notes only in the current browser's local storage.
+Official guide: https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app
 
-## Dataset selection and evaluation
-The assessment suggests Hugging Face SciTLDR (about 5.4K TLDR summaries over 3.2K scientific papers) and arXiv summarization as an alternative. SciTLDR references are very short and may not match structured study-note goals; arXiv is larger, so select a manageable subset. This repository does not redistribute either dataset. Create a permitted lecture-note evaluation set with human-written references; do not treat AI-generated references as ground truth.
+## Dataset and research source
+The app processes user-provided permitted lecture and study documents. For benchmark evaluation, select a manageable, documented subset of Hugging Face SciTLDR: https://huggingface.co/datasets/allenai/scitldr . Alternative: https://huggingface.co/datasets/ccdv/arxiv-summarization .
 
-- [SciTLDR](https://huggingface.co/datasets/allenai/scitldr)
-- [arXiv summarization](https://huggingface.co/datasets/ccdv/arxiv-summarization)
+Record dataset version, license, sample count and split. Do not treat AI-generated summaries as ground truth.
 
-Evaluate factual consistency, coverage, readability and conciseness. Test short/long inputs, empty documents, malformed files, unsupported extensions and page breaks. Scanned PDFs require OCR, which is not included.
+## NLP approach
+This implementation is an explainable extractive baseline: normalize whitespace, split text into sentences, represent sentences using TF-IDF, rank by aggregate cosine similarity, select a configurable proportion of sentences and restore source order. Frequent non-stopword terms are extracted as keywords. It is not a generative Transformer model and does not claim to paraphrase.
 
-## Technology
-HTML, CSS, JavaScript, PDF.js, Mammoth.js, docx, jsPDF, optional Supabase JS SDK and GitHub Pages.
+## Evaluation
+Use a human checklist for factual consistency, coverage, readability, conciseness and unsupported facts. Test short/long inputs, all supported formats, malformed files, encrypted PDFs, duplicate signup, invalid login and per-user library isolation. For quantitative benchmark results, compare with reference summaries using ROUGE or another documented metric; do not report scores until actually measured.
 
 ## Limitations
-The current implementation is extractive, not a generative LLM. It selects source sentences and does not invent paraphrased content, but may be less fluent or miss context. Add any generative model through a server-side function; do not place private API keys in GitHub Pages JavaScript.
+- Scanned PDFs require OCR; OCR is not included.
+- Complex tables, equations and layouts may not extract perfectly.
+- Extractive summaries can miss context and do not generate paraphrases.
+- SQLite local storage on Community Cloud is not a durable production database and may be lost on restart/redeploy.
+- This academic prototype is not a secure production document vault. Do not upload confidential documents.
+
+## Stack
+Python · Streamlit · scikit-learn · PyPDF · python-docx · ReportLab · SQLite
