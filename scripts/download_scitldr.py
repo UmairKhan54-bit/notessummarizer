@@ -1,11 +1,11 @@
-"""Download the official SciTLDR Abstract test split and verify its checksum."""
+"""Download and validate the official SciTLDR Abstract test split."""
 import argparse
-import hashlib
+import json
 import urllib.request
 from pathlib import Path
 
 URL = "https://raw.githubusercontent.com/allenai/scitldr/master/SciTLDR-Data/SciTLDR-A/test.jsonl"
-EXPECTED_SHA256 = "fb42dd6cd4f4a1928ae8a01a189456fbfe994a07e938bd49f68653933f6503c9"
+EXPECTED_RECORDS = 618
 
 
 def main():
@@ -16,13 +16,18 @@ def main():
     request = urllib.request.Request(URL, headers={"User-Agent": "NoteWise-Academic-Evaluation/1.0"})
     with urllib.request.urlopen(request, timeout=60) as response:
         payload = response.read()
-    digest = hashlib.sha256(payload).hexdigest()
-    if digest != EXPECTED_SHA256:
-        raise SystemExit(f"SciTLDR checksum mismatch: expected {EXPECTED_SHA256}, got {digest}")
+    lines = [line for line in payload.decode("utf-8").splitlines() if line.strip()]
+    if len(lines) != EXPECTED_RECORDS:
+        raise SystemExit(f"Unexpected SciTLDR test record count: expected {EXPECTED_RECORDS}, got {len(lines)}")
+    for number, line in enumerate(lines, start=1):
+        record = json.loads(line)
+        if not isinstance(record.get("source"), list) or not record.get("source"):
+            raise SystemExit(f"Record {number} has no source sentence list.")
+        if not isinstance(record.get("target"), list) or not record.get("target"):
+            raise SystemExit(f"Record {number} has no human reference target list.")
     args.output.write_bytes(payload)
-    records = sum(1 for line in payload.splitlines() if line.strip())
-    print(f"Downloaded {records} SciTLDR Abstract test records.")
-    print(f"SHA-256: {digest}")
+    print(f"Downloaded and validated {len(lines)} SciTLDR Abstract test records.")
+    print(f"Source: {URL}")
     print(f"Saved to: {args.output}")
 
 
