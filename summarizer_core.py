@@ -37,7 +37,7 @@ def rank_sentences(sentences: list[str], chunk_size: int = 80) -> list[float]:
         else:
             try:
                 matrix = TfidfVectorizer(stop_words="english", max_features=5000).fit_transform(chunk)
-                chunk_scores = cosine_similarity(matrix).sum(axis=1).A1.tolist()
+                chunk_scores = cosine_similarity(matrix).sum(axis=1).tolist()
             except ValueError:
                 chunk_scores = [1.0] * len(chunk)
         edge = max(1, len(chunk) // 10)
