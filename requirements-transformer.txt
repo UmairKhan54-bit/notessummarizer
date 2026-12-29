@@ -1,0 +1,1 @@
+transformers==4.46.3\ndatasets==3.1.0\naccelerate==1.1.1\nsentencepiece==0.2.0\n
