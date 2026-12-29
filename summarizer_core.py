@@ -8,14 +8,14 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 def split_sentences(text: str) -> list[str]:
     """Split normalized text into readable sentence candidates."""
-    normalized = re.sub(r"\\s+", " ", (text or "")).strip()
-    candidates = re.split(r"(?<=[.!?])\\s+", normalized)
+    normalized = re.sub(r"\s+", " ", (text or "")).strip()
+    candidates = re.split(r"(?<=[.!?])\s+", normalized)
     return [s.strip() for s in candidates if len(s.strip().split()) >= 5]
 
 
 def keywords(text: str, limit: int = 12) -> list[str]:
     """Return frequent non-stopword terms, preserving frequency order."""
-    words = re.findall(r"\\b[a-zA-Z][a-zA-Z'-]{2,}\\b", (text or "").lower())
+    words = re.findall(r"\b[a-zA-Z][a-zA-Z'-]{2,}\b", (text or "").lower())
     counts = Counter(w for w in words if w not in ENGLISH_STOP_WORDS)
     return [word for word, _ in counts.most_common(max(0, limit))]
 
@@ -54,10 +54,10 @@ def summarize(text: str, length: str = "Medium", style: str = "Structured notes"
     if style == "Paragraph":
         summary = " ".join(selected)
     elif style == "Bullet points":
-        summary = "\\n".join("• " + sentence for sentence in selected)
+        summary = "\n".join("• " + sentence for sentence in selected)
     else:
         cut = max(1, len(selected) // 2)
-        summary = ("## Overview\\n" + " ".join(selected[:cut]) +
-                   "\\n\\n## Key details\\n" +
-                   "\\n".join("• " + sentence for sentence in selected[cut:]))
+        summary = ("## Overview\n" + " ".join(selected[:cut]) +
+                   "\n\n## Key details\n" +
+                   "\n".join("• " + sentence for sentence in selected[cut:]))
     return summary, selected[:8], keywords(text)
