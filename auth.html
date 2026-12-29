@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>Sign in · NoteWise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f4f6fb;color:#182235;font:15px 'DM Sans',sans-serif;display:grid;place-items:center;padding:24px}.layout{width:min(960px,100%);min-height:590px;background:#fff;border:1px solid #e5eaf2;border-radius:24px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 25px 80px #17284916}.visual{padding:48px;background:linear-gradient(145deg,#111b2b,#263f68);color:white;display:flex;flex-direction:column;justify-content:space-between}.brand{font:800 22px Manrope;display:flex;align-items:center;gap:12px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#7889ff,#36c6b1);display:grid;place-items:center}.visual h1{font:800 clamp(30px,4vw,44px) Manrope;line-height:1.13;margin:0 0 16px}.visual p{color:#c5d1e5;line-height:1.7}.features{display:grid;gap:12px;margin-top:28px;color:#dce6f5}.features span:before{content:'✓';color:#67dbc3;margin-right:10px;font-weight:800}.foot{color:#91a5c2;font-size:12px}.panel{padding:48px;display:flex;flex-direction:column;justify-content:center}.back{color:#66748b;text-decoration:none;font-size:13px;margin-bottom:34px}.panel h2{font:800 29px Manrope;margin:0 0 8px}.sub{color:#7b879a;margin:0 0 25px;line-height:1.5}.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f0f3f9;border-radius:10px;padding:4px;margin-bottom:22px}.tabs button{border:0;border-radius:8px;padding:11px;background:transparent;color:#68758a;font-weight:700;cursor:pointer}.tabs button.active{background:#fff;color:#3449bb;box-shadow:0 2px 8px #1b2b4b12}label{display:block;font-size:12px;font-weight:700;margin:15px 0 7px}input{width:100%;padding:13px 14px;border:1px solid #dfe5ef;border-radius:9px;font:inherit;outline:none}input:focus{border-color:#7182ff;box-shadow:0 0 0 3px #7182ff20}.primary{width:100%;border:0;border-radius:9px;background:#536dfe;color:white;padding:14px;font-weight:700;margin-top:22px;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}.status{min-height:22px;font-size:13px;line-height:1.5;margin-top:13px;color:#53617a}.status.error{color:#bd3e49}.status.ok{color:#16836b}.small{text-align:center;color:#8590a1;font-size:12px;margin-top:20px}.hidden{display:none!important}
+@media(max-width:700px){body{padding:12px}.layout{grid-template-columns:1fr;min-height:auto}.visual{padding:25px;min-height:230px}.visual h1{font-size:28px}.features,.foot{display:none}.panel{padding:28px 23px}.back{margin-bottom:25px}}
+</style></head>
+<body><main class="layout">
+<section class="visual"><div class="brand"><div class="logo">✦</div>NoteWise</div><div><h1>Your learning, clearly organized.</h1><p>Sign in to keep your study notes together, or create an account to start building your personal library.</p><div class="features"><span>Summarize PDF, DOCX and TXT documents</span><span>Save notes to your personal library</span><span>Access your work across devices</span></div></div><div class="foot">NoteWise · AI Notes Summarizer</div></section>
+<section class="panel"><a class="back" href="./index.html">← Back to NoteWise</a><h2 id="heading">Welcome back</h2><p class="sub" id="description">Sign in to continue to your study workspace.</p>
+<div class="tabs"><button id="signinTab" class="active" type="button">Sign in</button><button id="signupTab" type="button">Create account</button></div>
+<form id="authForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+<div id="nameWrap" class="hidden"><label for="name">Your name</label><input id="name" type="text" autocomplete="name" placeholder="Your name"></div>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+<div id="confirmWrap" class="hidden"><label for="confirm">Confirm password</label><input id="confirm" type="password" autocomplete="new-password" minlength="6" placeholder="Enter password again"></div>
+<button class="primary" id="submit" type="submit">Sign in</button></form><div class="status" id="status" aria-live="polite"></div><div class="small">Your account is secured by Supabase authentication. Never share your password.</div>
+</section></main>
+<script src="./supabase-config.js"></script><script>
+const $=id=>document.getElementById(id);let mode='signin',client=null;
+const configured=window.NOTEWISE_SUPABASE_URL&&window.NOTEWISE_SUPABASE_ANON_KEY&&!window.NOTEWISE_SUPABASE_URL.includes('YOUR_')&&!window.NOTEWISE_SUPABASE_ANON_KEY.includes('YOUR_');
+if(configured){try{client=window.supabase.createClient(window.NOTEWISE_SUPABASE_URL,window.NOTEWISE_SUPABASE_ANON_KEY)}catch(e){$('status').textContent='Authentication could not initialize: '+e.message;$('status').className='status error'}}
+function setMode(next){mode=next;const signup=mode==='signup';$('signinTab').classList.toggle('active',!signup);$('signupTab').classList.toggle('active',signup);$('heading').textContent=signup?'Create your account':'Welcome back';$('description').textContent=signup?'Create an account to keep your study notes safe.':'Sign in to continue to your study workspace.';$('nameWrap').classList.toggle('hidden',!signup);$('confirmWrap').classList.toggle('hidden',!signup);$('submit').textContent=signup?'Create account':'Sign in';$('password').autocomplete=signup?'new-password':'current-password';$('status').textContent='';$('status').className='status';}
+$('signinTab').onclick=()=>setMode('signin');$('signupTab').onclick=()=>setMode('signup');
+$('authForm').onsubmit=async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;const status=$('status');if(!client){status.textContent='Sign-in is not connected yet. The site owner must add the Supabase project URL and anon key to supabase-config.js.';status.className='status error';return}
+if(mode==='signup'&&password!==$('confirm').value){status.textContent='Passwords do not match.';status.className='status error';return}
+$('submit').disabled=true;$('submit').textContent='Please wait…';status.textContent='';
+try{let result;if(mode==='signup'){result=await client.auth.signUp({email,password,options:{data:{full_name:$('name').value.trim()},emailRedirectTo:window.location.origin+window.location.pathname.replace(/auth\.html$/,'index.html')}})}else{result=await client.auth.signInWithPassword({email,password})}
+if(result.error)throw result.error;
+if(mode==='signup'&&!result.data.session){status.textContent='Account created. Check your email to confirm your address, then sign in.';status.className='status ok';}
+else{status.textContent='Signed in. Opening your workspace…';status.className='status ok';window.location.href='./index.html';}
+}catch(err){status.textContent=err.message||'Authentication failed. Please try again.';status.className='status error'}
+finally{$('submit').disabled=false;$('submit').textContent=mode==='signup'?'Create account':'Sign in'}
+};
+if(!client){$('status').textContent='Authentication setup is required before accounts can be created. See supabase-config.example.js.';$('status').className='status error'}
+</script></body></html>
