@@ -47,27 +47,7 @@ def extract(upload):
     text=re.sub(r"[ \t]+"," ",text); text=re.sub(r"\n{3,}","\n\n",text).strip()
     if len(text)<40: raise ValueError("Not enough readable text. Scanned PDFs need OCR, which is not included.")
     return text,kind
-def keywords(text,n=12):
-    words=re.findall(r"\b[a-zA-Z][a-zA-Z'-]{2,}\b",text.lower())
-    return [w for w,c in Counter(w for w in words if w not in ENGLISH_STOP_WORDS).most_common(n)]
-def summarize(text,length,style):
-    s=[x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"'])",re.sub(r"\s+"," ",text)) if len(x.strip().split())>=5]
-    if not s: raise ValueError("Could not identify complete sentences. Try cleaner text.")
-    if len(s)>1:
-        try:
-            m=TfidfVectorizer(stop_words="english",max_features=5000).fit_transform(s)
-            scores=cosine_similarity(m).sum(axis=1).A1
-        except ValueError: scores=[1]*len(s)
-    else: scores=[1]
-    n=max(2,min(len(s),round(len(s)*{"Short":.15,"Medium":.25,"Long":.4}[length])))
-    chosen=sorted(sorted(range(len(s)),key=lambda i:scores[i],reverse=True)[:n])
-    selected=[s[i] for i in chosen]
-    if style=="Paragraph": summary=" ".join(selected)
-    elif style=="Bullet points": summary="\n".join("• "+x for x in selected)
-    else:
-        cut=max(1,len(selected)//2)
-        summary="## Overview\n"+" ".join(selected[:cut])+"\n\n## Key details\n"+"\n".join("• "+x for x in selected[cut:])
-    return summary,selected[:8],keywords(text)
+from summarizer_core import summarize, keywords
 def save(uid,r):
     with db() as c: c.execute("INSERT INTO docs(user_id,title,kind,source,summary,points,keywords,style,created) VALUES(?,?,?,?,?,?,?,?,?)",(uid,r["title"],r["kind"],r["source"],r["summary"],"\n".join(r["points"]),", ".join(r["keywords"]),r["style"],datetime.utcnow().isoformat()))
 def pdf_bytes(title,summary,terms):
