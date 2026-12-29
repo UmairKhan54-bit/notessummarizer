@@ -48,21 +48,29 @@ The chunk size is configurable in the Streamlit workspace. This implementation i
 
 ## Dataset selection and responsible use
 
-The app accepts permitted user-provided lecture documents. For a reproducible benchmark, the assignment suggests:
-- SciTLDR: https://huggingface.co/datasets/allenai/scitldr
-- arXiv summarization: https://huggingface.co/datasets/ccdv/arxiv-summarization
+The app accepts permitted user-provided lecture documents. The project benchmarks against the official **SciTLDR Abstract** test split:
+- Dataset card: https://huggingface.co/datasets/allenai/scitldr
+- Official repository: https://github.com/allenai/scitldr
+- License: Apache License 2.0 (see the official repository LICENSE)
+- Split: test; 618 examples
+- Input: each record's source sentence list joined into the abstract
+- References: human-written target summaries supplied for each paper
+- Download: `python scripts/download_scitldr.py` downloads the official JSONL and validates the 618-record count and source/target fields.
 
-Use a manageable subset, record the dataset version, license, number of examples and split. SciTLDR references are very short and may not align with structured study-note goals. arXiv summarization is larger and can require substantial storage and compute. Do not treat AI-generated summaries as ground truth.
+This benchmark is evaluation only; the TF-IDF method is not trained on SciTLDR. SciTLDR summaries are short scientific TLDRs, so results do not automatically generalize to lecture notes. The full benchmark workflow is defined in `.github/workflows/scitldr-benchmark.yml`.
 
 ## Evaluation
 
-A CSV template is provided at `data/evaluation_template.csv`. Fill it with permitted source documents and human-written reference summaries, then run:
+Run the official SciTLDR benchmark:
 
 ```bash
-python evaluate.py data/your_evaluation.csv
+python scripts/download_scitldr.py
+python evaluate.py --scitldr-jsonl data/scitldr_abstract_test.jsonl --output evaluation_results.json
 ```
 
-The script reports ROUGE-1, ROUGE-2 and ROUGE-L F1 averages. Scores are meaningful only when the dataset, references and evaluation split are documented. No benchmark score is claimed until a real evaluation dataset has been supplied and run.
+The evaluator reports macro-averaged ROUGE-1, ROUGE-2 and ROUGE-L F1. It scores each generated summary against every human target and takes the maximum F1 per metric per example. This multi-reference policy is recorded in the report and is not directly comparable to single-reference published scores.
+
+For a separate classroom-domain test, fill `data/evaluation_template.csv` with permitted lecture documents and human-written references, then run `python evaluate.py --csv data/your_evaluation.csv`.
 
 Human review checklist:
 - Factual consistency: summary claims are supported by the source.
