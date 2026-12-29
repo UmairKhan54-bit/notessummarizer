@@ -1,3 +1,9 @@
+import sys
+from pathlib import Path
+
+# Ensure the repository root is importable when pytest runs from its tests directory.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import pytest
 
 from summarizer_core import keywords, rank_sentences, split_sentences, summarize
@@ -40,7 +46,7 @@ def test_summarize_supports_all_options(length, style):
 
 
 def test_summary_preserves_original_sentence_order():
-    summary, points, _ = summarize(TEXT, "Long", "Paragraph")
+    _, points, _ = summarize(TEXT, "Long", "Paragraph")
     positions = [TEXT.index(point) for point in points]
     assert positions == sorted(positions)
 
@@ -55,3 +61,8 @@ def test_invalid_options_are_rejected():
         summarize(TEXT, "Huge", "Paragraph")
     with pytest.raises(ValueError, match="summary format"):
         summarize(TEXT, "Medium", "Flashy")
+
+
+def test_chunk_size_validation():
+    with pytest.raises(ValueError, match="Chunk size"):
+        rank_sentences(split_sentences(TEXT), chunk_size=2)
