@@ -1,0 +1,51 @@
+name: SciTLDR benchmark
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "summarizer_core.py"
+      - "evaluate.py"
+      - "scripts/download_scitldr.py"
+      - ".github/workflows/scitldr-benchmark.yml"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Download and verify SciTLDR Abstract test split
+        run: python scripts/download_scitldr.py
+      - name: Evaluate the complete 618-example test split
+        run: python evaluate.py --scitldr-jsonl data/scitldr_abstract_test.jsonl --output evaluation_results.json
+      - name: Add benchmark results to workflow summary
+        run: |
+          python - <<'PY'
+          import json, os
+          r=json.load(open("evaluation_results.json", encoding="utf-8"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("# NoteWise SciTLDR benchmark\\n\\n")
+              f.write(f"- Dataset: {r['dataset']} / {r['configuration']} / {r['split']}\\n")
+              f.write(f"- Examples: {r['examples']}\\n")
+              for k,v in r["metrics"].items():
+                  f.write(f"- {k}: {v:.4f}\\n")
+              f.write(f"\\n> {r['caveat']}\\n")
+          PY
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: notewise-scitldr-evaluation
+          path: evaluation_results.json
