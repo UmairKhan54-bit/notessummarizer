@@ -1,0 +1,5 @@
+# Local Supabase config
+supabase-config.js
+.DS_Store
+Thumbs.db
+.vscode/
