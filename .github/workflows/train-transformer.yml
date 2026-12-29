@@ -1,0 +1,57 @@
+name: Fine-tune NoteWise Transformer
+on:
+  workflow_dispatch:
+    inputs:
+      epochs:
+        description: "Training epochs"
+        required: true
+        default: "2"
+      max_train_samples:
+        description: "Optional training-pair limit (0 = full dataset)"
+        required: true
+        default: "0"
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install CPU training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          pip install "transformers==4.46.3" "datasets==3.1.0" "accelerate==1.1.1" "sentencepiece==0.2.0"
+      - name: Download and validate held-out test split
+        run: python scripts/download_scitldr.py
+      - name: Fine-tune FLAN-T5-small on train and validation splits
+        run: python train_transformer.py --epochs "${{ inputs.epochs }}" --max-train-samples "${{ inputs.max_train_samples }}"
+      - name: Compare Transformer against TF-IDF on all 618 test examples
+        run: python evaluate_transformer.py
+      - name: Publish training and evaluation summary
+        run: |
+          python - <<'PY'
+          import json, os
+          m=json.load(open("models/notewise-flan-t5-small/training_metadata.json"))
+          r=json.load(open("transformer_evaluation.json"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write("# NoteWise fine-tuning report\n\n")
+              f.write(f"- Base model: `{m['base_model']}`\n- Dataset: SciTLDR Abstract\n")
+              f.write(f"- Training pairs: {m['training_pairs']}\n- Validation pairs: {m['validation_pairs']}\n- Epochs: {m['epochs']}\n- Held-out test examples: {r['examples']}\n\n")
+              f.write("| Model | ROUGE-1 | ROUGE-2 | ROUGE-L |\n|---|---:|---:|---:|\n")
+              for name,s in r["metrics"].items(): f.write(f"| {name} | {s['rouge1']:.4f} | {s['rouge2']:.4f} | {s['rougeL']:.4f} |\n")
+          PY
+      - name: Upload trained model and comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: notewise-flan-t5-small-trained
+          path: |
+            models/notewise-flan-t5-small/
+            transformer_evaluation.json
+          retention-days: 30
