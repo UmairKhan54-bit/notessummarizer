@@ -118,10 +118,11 @@ if page=="New summary":
     c1,c2=st.columns(2)
     length=c1.select_slider("Summary length",["Short","Medium","Long"],value="Medium")
     style=c2.selectbox("Summary format",["Structured notes","Bullet points","Paragraph"])
+    chunk_size=st.select_slider("Sentence chunk size for long documents",options=[30,50,80,120,160],value=80,help="Smaller chunks use less memory on long files.")
     if st.button("✨ Generate study summary",type="primary",use_container_width=True,disabled=len(source)<40):
         with st.spinner("Ranking important sentences..."):
             try:
-                sm,pts,terms=summarize(source,length,style)
+                sm,pts,terms=summarize(source,length,style,chunk_size=chunk_size)
                 st.session_state.latest={"title":title,"source":source,"kind":kind,"summary":sm,"points":pts,"keywords":terms,"style":style}
             except Exception as e: st.error(str(e))
     if "latest" in st.session_state:
