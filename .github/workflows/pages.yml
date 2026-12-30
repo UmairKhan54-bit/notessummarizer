@@ -19,24 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - name: Create Firebase web config
-        env:
-          FIREBASE_CONFIG_JSON: ${{ secrets.FIREBASE_CONFIG_JSON }}
+      - name: Validate Firebase web config
         run: |
           python - <<'PY'
-          import json, os
-          raw = os.environ.get("FIREBASE_CONFIG_JSON", "").strip()
-          if raw:
-              config = json.loads(raw)
-              required = ["apiKey", "authDomain", "projectId", "appId"]
-              missing = [key for key in required if not config.get(key)]
-              if missing:
-                  raise SystemExit("FIREBASE_CONFIG_JSON is missing: " + ", ".join(missing))
-              output = "window.NOTEWISE_FIREBASE_CONFIG = " + json.dumps(config) + ";\\n"
-          else:
-              output = "window.NOTEWISE_FIREBASE_CONFIG = null;\\n"
-          with open("firebase-config.js", "w", encoding="utf-8") as file:
-              file.write(output)
+          import json
+          from pathlib import Path
+          path = Path("firebase-config.js")
+          if not path.exists():
+              path.write_text("window.NOTEWISE_FIREBASE_CONFIG = null;\\n", encoding="utf-8")
+          content = path.read_text(encoding="utf-8")
+          if "NOTEWISE_FIREBASE_CONFIG" not in content:
+              raise SystemExit("firebase-config.js is not a valid NoteWise config file")
           PY
       - uses: actions/upload-pages-artifact@v3
         with:
