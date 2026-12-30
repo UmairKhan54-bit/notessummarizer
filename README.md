@@ -12,7 +12,7 @@ NoteWise is an academic document workspace that converts lecture notes, research
 ### Static web interface
 - Entry point: `index.html`
 - Designed for GitHub Pages and runs in the browser.
-- Uses browser-based PDF/DOCX extraction and local storage. Optional Supabase setup is documented separately.
+- Uses browser-based PDF/DOCX extraction and local storage. Firebase Authentication is supported after configuring `firebase-config.js`.
 - Its lightweight browser summarizer uses a frequency-based sentence-ranking heuristic; it is **not the same implementation** as the Python TF-IDF cosine-similarity baseline below.
 - GitHub Pages cannot run the Python Streamlit backend. For the assessed TF-IDF workflow, use the Streamlit application (`app.py`).
 
@@ -102,6 +102,21 @@ Python, Streamlit, scikit-learn, TF-IDF, cosine similarity, PyPDF, python-docx, 
 - Complex tables, equations and multi-column layouts may extract imperfectly.
 - Extractive summaries can miss context and do not paraphrase.
 - SQLite on Streamlit Community Cloud local storage is not durable across restarts/redeployments. Use a managed PostgreSQL/Supabase database for persistent multi-user storage.
-- The included SQLite password hashing is a teaching prototype, not a substitute for managed production authentication.
+- The included The static GitHub Pages sign-in uses Firebase Authentication; note storage remains browser-local unless a secure cloud database integration is added.
 - Do not upload confidential or sensitive documents to this academic prototype.
 - GitHub Pages is static hosting; use Streamlit Community Cloud for the Python application.
+
+
+## Firebase Authentication for GitHub Pages
+
+The static interface uses Firebase Authentication (email/password) for account creation, sign-in, email verification and password reset.
+
+1. Create or select a project in the [Firebase Console](https://console.firebase.google.com/).
+2. In **Project settings → General → Your apps**, register a Web app and copy its Firebase web configuration.
+3. Under **Authentication → Sign-in method**, enable **Email/Password**.
+4. Under **Authentication → Settings → Authorized domains**, add `umairkhan54-bit.github.io`.
+5. Copy `firebase-config.example.js` to `firebase-config.js` and replace the placeholders with your Web app config values.
+6. Keep `firebase-config.js` out of Git (it is ignored by `.gitignore`). For GitHub Pages, a local ignored file will not be deployed; add the config at build time through a GitHub Actions secret or commit the Firebase web config if you accept that it is public. Firebase web config is not a server secret; enforce security with Firebase rules and Authentication settings.
+7. Redeploy GitHub Pages and test account creation, email verification, sign-in and password reset.
+
+**Current scope:** Firebase authenticates users only. Saved notes and source documents in the static interface still use browser local storage; signing in does not yet sync notes between devices. The Streamlit Python application has its own account/database implementation and is not automatically switched to Firebase by this setup.
