@@ -1,4 +1,6 @@
-# Local Supabase config
+# Local Firebase web config
+firebase-config.js
+# Legacy Supabase config (no longer used by the static UI)
 supabase-config.js
 .DS_Store
 Thumbs.db
