@@ -13,7 +13,8 @@ NoteWise is an academic document workspace that converts lecture notes, research
 - Entry point: `index.html`
 - Designed for GitHub Pages and runs in the browser.
 - Uses browser-based PDF/DOCX extraction and local storage. Optional Supabase setup is documented separately.
-- GitHub Pages cannot run the Python Streamlit backend.
+- Its lightweight browser summarizer uses a frequency-based sentence-ranking heuristic; it is **not the same implementation** as the Python TF-IDF cosine-similarity baseline below.
+- GitHub Pages cannot run the Python Streamlit backend. For the assessed TF-IDF workflow, use the Streamlit application (`app.py`).
 
 ## Streamlit setup
 
