@@ -29,3 +29,28 @@ a{color:#5266d9}
 @media(max-width:680px){.sidebar{display:none!important}.sidebar.mobile-open{display:flex!important;position:fixed!important;inset:0 auto 0 0!important;height:100dvh!important;width:min(290px,85vw)!important;overflow-y:auto!important;z-index:100!important;overscroll-behavior:contain!important;box-shadow:0 0 0 9999px rgba(16,24,39,.62)!important}.mobilemenu{position:relative;z-index:110!important;min-width:42px;min-height:42px;touch-action:manipulation}.nav a{min-height:46px;touch-action:manipulation}.mobile-nav-open{overflow:hidden!important}}
 
 @media(max-width:680px){.mobilemenu{display:inline-flex!important;align-items:center;justify-content:center;width:44px;height:44px;padding:0!important;margin-right:7px;background:#eef1ff!important;color:#3549b8!important;border:1px solid #dfe5ff!important;border-radius:12px!important;font-size:19px!important;font-weight:800;box-shadow:0 2px 8px rgba(40,55,110,.08)}.topbar>div:first-child{display:flex;align-items:center;min-width:0}.crumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* NoteWise signature luxury system — 70 / 20 / 10 */
+:root{--bg:#f6f3ed;--panel:#fffdf9;--ink:#202a27;--muted:#7c827c;--line:#e8e1d6;--nav:#183a35;--blue:#244b43;--blue2:#e9eee9;--teal:#b58a4a;--shadow:0 18px 48px rgba(31,48,40,.075);--accent:#b58a4a}
+body{background:radial-gradient(ellipse at 85% -10%,#e9eee7 0,transparent 36%),var(--bg);color:var(--ink)}
+.sidebar{background:linear-gradient(165deg,#15332f 0%,#1c4039 65%,#244a40 100%);color:#f7f3eb}
+.logo{background:linear-gradient(135deg,#c5a36c,#9b733c);box-shadow:0 8px 22px #b58a4a38;color:#fff}
+.navlabel{color:#a9b9ae}.nav a{color:#d0d9d0}.nav a.active{background:linear-gradient(100deg,#b58a4a,#c49c61);color:#182b25;box-shadow:0 8px 20px #b58a4a35}.nav a:hover{background:#ffffff14;color:#fff}
+.sidefoot{color:#b9c6bd;border-color:#ffffff22}
+.topbar{background:#fffdf9e8;border-bottom-color:var(--line)}.crumb b{color:var(--nav)}
+.avatar{background:#e7eee8;color:#21483f;border:1px solid #d5e0d7}
+.profile-trigger:hover{background:#f1eee7}.profile-menu{background:#fffdf9;border-color:var(--line);box-shadow:0 18px 48px #1b33251c}.profile-menu button{color:#263b32}.profile-menu button:hover{background:#f3f0e9}.profile-menu .profile-email{border-color:var(--line);color:#7c827c}
+.welcome{background:linear-gradient(112deg,#fffdf9 0%,#f4f1e9 72%,#e9eee7 100%);border-color:#e7dfd1;box-shadow:0 18px 44px #24382d0c}
+.eyebrow{color:#a47c43;letter-spacing:2.2px;font-weight:800}.welcome h1{color:#1b302a}.welcome p{color:#737b74}
+.btn{background:#1c4038;color:#fff;border-radius:11px;box-shadow:0 7px 17px #183a3520}.btn:hover{background:#244d43;box-shadow:0 10px 22px #183a352b}.btn.secondary{background:#e9eee8;color:#21483f;box-shadow:none}.btn.secondary:hover{background:#dfe8df}
+.stat,.card{background:var(--panel);border:1px solid #ebe5db;box-shadow:0 12px 34px rgba(31,48,40,.045)}.stat:after{background:linear-gradient(135deg,#f1e8d8,#e5ede6)}.stat small{color:#777e76}.stat strong{color:#203b32}
+.card h2{color:#203b32}.drop{background:linear-gradient(145deg,#fbfaf6,#f0f3ed);border-color:#c9d4c9}.drop.over,.drop:focus-within{border-color:#b58a4a;background:#f8f3e9}.drop .cloud{background:#e8eee7;color:#21483f}
+.field label{color:#46564c}.field textarea,.field input,.controls select{background:#fdfcf9;border-color:#e8e1d6}.field textarea:focus,.field input:focus,.field select:focus,.controls select:focus{border-color:#b58a4a;box-shadow:0 0 0 4px #b58a4a20}
+.run{background:linear-gradient(100deg,#183a35,#285348);box-shadow:0 8px 20px #183a3525}.run:hover{background:linear-gradient(100deg,#21483f,#326252)}
+.empty .spark{background:linear-gradient(135deg,#f2e9da,#e6eee7);color:#a47c43}.empty strong{color:#34483e}
+.summary h3{color:#27463b}.summary p,.summary ul{color:#58675d}.chip{background:#f2eadc;color:#8a6735;border-color:#e8dcc7}
+.sourcebox{background:#f8f7f2;border-color:#ece6dc}.notice{background:#f7f1e6;border-color:#eadcc4;color:#78613c}
+.historyrow strong{color:#254538}a{color:#8b693b}
+.auth-gate-card{background:#fffdf9;border:1px solid #e8e1d6}.auth-gate-card h2{color:#203b32}.auth-gate-actions .btn{background:#1c4038}
+::selection{background:#d9c39e;color:#203b32}
+@media(max-width:680px){.mobilemenu{background:#e9eee8!important;color:#21483f!important;border-color:#d5e0d7!important}.profile-name{max-width:145px}}
