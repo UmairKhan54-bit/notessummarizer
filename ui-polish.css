@@ -24,3 +24,6 @@ a{color:#5266d9}
 @media(max-width:1000px){.content{padding:25px 22px 55px}.welcome{padding:24px}.result{min-height:320px}}
 @media(max-width:680px){.topbar{height:62px}.content{padding:18px 12px 42px}.welcome{padding:21px 18px;border-radius:16px}.welcome h1{font-size:25px}.welcome p{font-size:12px}.welcome .btn{margin-top:17px}.stats{gap:7px}.stat{padding:13px 10px;border-radius:12px}.stat small{font-size:9px;line-height:1.35;display:block}.stat strong{font-size:19px}.card{padding:16px;border-radius:14px}.drop{padding:24px 12px}.result{min-height:280px}.toolbar{gap:5px}.toolbar .btn{padding:8px 9px}.sidefoot{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+/* Mobile drawer navigation reliability */
+@media(max-width:680px){.sidebar{display:none!important}.sidebar.mobile-open{display:flex!important;position:fixed!important;inset:0 auto 0 0!important;height:100dvh!important;width:min(290px,85vw)!important;overflow-y:auto!important;z-index:100!important;overscroll-behavior:contain!important;box-shadow:0 0 0 9999px rgba(16,24,39,.62)!important}.mobilemenu{position:relative;z-index:110!important;min-width:42px;min-height:42px;touch-action:manipulation}.nav a{min-height:46px;touch-action:manipulation}.mobile-nav-open{overflow:hidden!important}}
